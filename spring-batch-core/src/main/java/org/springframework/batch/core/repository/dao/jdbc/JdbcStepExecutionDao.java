@@ -16,9 +16,7 @@
 
 package org.springframework.batch.core.repository.dao.jdbc;
 
-import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -191,8 +189,8 @@ public class JdbcStepExecutionDao extends AbstractJdbcBatchMetadataDao implement
 			.param("version", stepExecution.getVersion(), Types.INTEGER)
 			.param("stepName", stepExecution.getStepName(), Types.VARCHAR)
 			.param("jobExecutionId", stepExecution.getJobExecution().getId(), Types.BIGINT)
-			.param("startTime", toTimestamp(stepExecution.getStartTime()), Types.TIMESTAMP)
-			.param("endTime", toTimestamp(stepExecution.getEndTime()), Types.TIMESTAMP)
+			.param("startTime", stepExecution.getStartTime(), Types.TIMESTAMP)
+			.param("endTime", stepExecution.getEndTime(), Types.TIMESTAMP)
 			.param("status", stepExecution.getStatus().toString(), Types.VARCHAR)
 			.param("commitCount", stepExecution.getCommitCount(), Types.BIGINT)
 			.param("readCount", stepExecution.getReadCount(), Types.BIGINT)
@@ -205,15 +203,11 @@ public class JdbcStepExecutionDao extends AbstractJdbcBatchMetadataDao implement
 			.param("writeSkipCount", stepExecution.getWriteSkipCount(), Types.BIGINT)
 			.param("processSkipCount", stepExecution.getProcessSkipCount(), Types.BIGINT)
 			.param("rollbackCount", stepExecution.getRollbackCount(), Types.BIGINT)
-			.param("lastUpdated", toTimestamp(stepExecution.getLastUpdated()), Types.TIMESTAMP)
-			.param("createTime", toTimestamp(stepExecution.getCreateTime()), Types.TIMESTAMP)
+			.param("lastUpdated", stepExecution.getLastUpdated(), Types.TIMESTAMP)
+			.param("createTime", stepExecution.getCreateTime(), Types.TIMESTAMP)
 			.update();
 
 		return stepExecution;
-	}
-
-	private static @Nullable Timestamp toTimestamp(@Nullable LocalDateTime dateTime) {
-		return dateTime == null ? null : Timestamp.valueOf(dateTime);
 	}
 
 	/**
@@ -244,8 +238,8 @@ public class JdbcStepExecutionDao extends AbstractJdbcBatchMetadataDao implement
 		try {
 
 			int count = getJdbcClient().sql(getQuery(UPDATE_STEP_EXECUTION))
-				.param("startTime", toTimestamp(stepExecution.getStartTime()), Types.TIMESTAMP)
-				.param("endTime", toTimestamp(stepExecution.getEndTime()), Types.TIMESTAMP)
+				.param("startTime", stepExecution.getStartTime(), Types.TIMESTAMP)
+				.param("endTime", stepExecution.getEndTime(), Types.TIMESTAMP)
 				.param("status", stepExecution.getStatus().toString(), Types.VARCHAR)
 				.param("commitCount", stepExecution.getCommitCount(), Types.BIGINT)
 				.param("readCount", stepExecution.getReadCount(), Types.BIGINT)
@@ -257,7 +251,7 @@ public class JdbcStepExecutionDao extends AbstractJdbcBatchMetadataDao implement
 				.param("processSkipCount", stepExecution.getProcessSkipCount(), Types.BIGINT)
 				.param("writeSkipCount", stepExecution.getWriteSkipCount(), Types.BIGINT)
 				.param("rollbackCount", stepExecution.getRollbackCount(), Types.BIGINT)
-				.param("lastUpdated", toTimestamp(stepExecution.getLastUpdated()), Types.TIMESTAMP)
+				.param("lastUpdated", stepExecution.getLastUpdated(), Types.TIMESTAMP)
 				.param("stepExecutionId", stepExecution.getId(), Types.BIGINT)
 				.param("version", stepExecution.getVersion(), Types.INTEGER)
 				.update();

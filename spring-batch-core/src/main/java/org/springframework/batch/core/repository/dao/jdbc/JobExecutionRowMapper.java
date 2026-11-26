@@ -17,7 +17,6 @@ package org.springframework.batch.core.repository.dao.jdbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 import org.springframework.batch.core.BatchStatus;
@@ -99,20 +98,16 @@ class JobExecutionRowMapper implements RowMapper<JobExecutionRowMapper.JobExecut
 	@Override
 	public JobExecutionRow mapRow(ResultSet rs, int rowNum) throws SQLException {
 		return new JobExecutionRow(rs.getLong(column("JOB_EXECUTION_ID")), rs.getLong(column("JOB_INSTANCE_ID")),
-				toLocalDateTime(rs.getTimestamp(column("START_TIME"))),
-				toLocalDateTime(rs.getTimestamp(column("END_TIME"))),
+				rs.getObject(column("START_TIME"), LocalDateTime.class),
+				rs.getObject(column("END_TIME"), LocalDateTime.class),
 				BatchStatus.valueOf(rs.getString(column("STATUS"))),
 				new ExitStatus(rs.getString(column("EXIT_CODE")), rs.getString(column("EXIT_MESSAGE"))),
-				toLocalDateTime(rs.getTimestamp(column("CREATE_TIME"))),
-				toLocalDateTime(rs.getTimestamp(column("LAST_UPDATED"))), rs.getInt(column("VERSION")));
+				rs.getObject(column("CREATE_TIME"), LocalDateTime.class),
+				rs.getObject(column("LAST_UPDATED"), LocalDateTime.class), rs.getInt(column("VERSION")));
 	}
 
 	private String column(String name) {
 		return this.columnPrefix + name;
-	}
-
-	private static LocalDateTime toLocalDateTime(Timestamp timestamp) {
-		return timestamp == null ? null : timestamp.toLocalDateTime();
 	}
 
 }

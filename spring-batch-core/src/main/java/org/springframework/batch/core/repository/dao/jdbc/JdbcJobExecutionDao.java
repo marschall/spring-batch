@@ -18,8 +18,8 @@ package org.springframework.batch.core.repository.dao.jdbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -196,15 +196,10 @@ public class JdbcJobExecutionDao extends AbstractJdbcBatchMetadataDao implements
 
 		jobExecution.incrementVersion();
 
-		Timestamp startTime = jobExecution.getStartTime() == null ? null
-				: Timestamp.valueOf(jobExecution.getStartTime());
-		Timestamp endTime = jobExecution.getEndTime() == null ? null : Timestamp.valueOf(jobExecution.getEndTime());
-		Timestamp createTime = Timestamp.valueOf(jobExecution.getCreateTime());
-		Timestamp lastUpdated = jobExecution.getLastUpdated() == null ? null
-				: Timestamp.valueOf(jobExecution.getLastUpdated());
-		Object[] parameters = new Object[] { jobExecution.getId(), jobInstance.getId(), startTime, endTime,
-				jobExecution.getStatus().toString(), jobExecution.getExitStatus().getExitCode(),
-				jobExecution.getExitStatus().getExitDescription(), jobExecution.getVersion(), createTime, lastUpdated };
+		LocalDateTime startTime = jobExecution.getStartTime();
+		LocalDateTime endTime = jobExecution.getEndTime();
+		LocalDateTime createTime = jobExecution.getCreateTime();
+		LocalDateTime lastUpdated = jobExecution.getLastUpdated();
 		getJdbcClient().sql(getQuery(SAVE_JOB_EXECUTION))
 			.param("jobExecutionId", jobExecution.getId(), Types.BIGINT)
 			.param("jobInstanceId", jobExecution.getJobInstance().getId(), Types.BIGINT)
@@ -275,12 +270,10 @@ public class JdbcJobExecutionDao extends AbstractJdbcBatchMetadataDao implements
 					logger.debug("Truncating long message before update of JobExecution: " + jobExecution);
 				}
 			}
-			Timestamp startTime = jobExecution.getStartTime() == null ? null
-					: Timestamp.valueOf(jobExecution.getStartTime());
-			Timestamp endTime = jobExecution.getEndTime() == null ? null : Timestamp.valueOf(jobExecution.getEndTime());
-			Timestamp createTime = Timestamp.valueOf(jobExecution.getCreateTime());
-			Timestamp lastUpdated = jobExecution.getLastUpdated() == null ? null
-					: Timestamp.valueOf(jobExecution.getLastUpdated());
+			LocalDateTime startTime = jobExecution.getStartTime();
+			LocalDateTime endTime = jobExecution.getEndTime();
+			LocalDateTime createTime = jobExecution.getCreateTime();
+			LocalDateTime lastUpdated = jobExecution.getLastUpdated();
 
 			int count = getJdbcClient().sql(getQuery(UPDATE_JOB_EXECUTION))
 				.param("startTime", startTime, Types.TIMESTAMP)

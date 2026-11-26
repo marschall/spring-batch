@@ -17,7 +17,6 @@ package org.springframework.batch.core.repository.dao.jdbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 import org.springframework.batch.core.BatchStatus;
@@ -99,17 +98,13 @@ class StepExecutionRowMapper implements RowMapper<StepExecutionRowMapper.StepExe
 	@Override
 	public StepExecutionRow mapRow(ResultSet rs, int rowNum) throws SQLException {
 		return new StepExecutionRow(rs.getLong("STEP_EXECUTION_ID"), rs.getString("STEP_NAME"),
-				toLocalDateTime(rs.getTimestamp("START_TIME")), toLocalDateTime(rs.getTimestamp("END_TIME")),
+				rs.getObject("START_TIME", LocalDateTime.class), rs.getObject("END_TIME", LocalDateTime.class),
 				BatchStatus.valueOf(rs.getString("STATUS")), rs.getLong("COMMIT_COUNT"), rs.getLong("READ_COUNT"),
 				rs.getLong("FILTER_COUNT"), rs.getLong("WRITE_COUNT"),
 				new ExitStatus(rs.getString("EXIT_CODE"), rs.getString("EXIT_MESSAGE")), rs.getLong("READ_SKIP_COUNT"),
 				rs.getLong("WRITE_SKIP_COUNT"), rs.getLong("PROCESS_SKIP_COUNT"), rs.getLong("ROLLBACK_COUNT"),
-				toLocalDateTime(rs.getTimestamp("LAST_UPDATED")), rs.getInt("VERSION"),
-				toLocalDateTime(rs.getTimestamp("CREATE_TIME")));
-	}
-
-	private static LocalDateTime toLocalDateTime(Timestamp timestamp) {
-		return timestamp == null ? null : timestamp.toLocalDateTime();
+				rs.getObject("LAST_UPDATED", LocalDateTime.class), rs.getInt("VERSION"),
+				rs.getObject("CREATE_TIME", LocalDateTime.class));
 	}
 
 }
